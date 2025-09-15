@@ -1,6 +1,7 @@
 stages:
   - test
   - lint
+  - security
   - build
   - deploy
 
@@ -29,6 +30,37 @@ lint:
     paths:
       - node_modules/
       - .npm/
+
+dependency_check:
+  stage: security
+  image: node:20
+  before_script:
+    - npm ci
+  script:
+    - npm audit --audit-level=high || true
+  allow_failure: true
+  cache:
+    key: "$CI_COMMIT_REF_SLUG"
+    paths:
+      - node_modules/
+      - .npm/
+
+secret_scan:
+  stage: security
+  image: zricethezav/gitleaks:latest
+  script:
+    - gitleaks detect --source . --exit-code 1 || true
+  allow_failure: true
+
+container_scan:
+  stage: security
+  image: docker:24
+  services:
+    - docker:24-dind
+  script:
+    - docker build -t tic-tac-toe .
+    - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --no-progress --exit-code 0 --format table tic-tac-toe
+  allow_failure: true
 
 build:
   stage: build

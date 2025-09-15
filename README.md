@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # DevSecOps Pipeline Implementation for Tic Tac Toe Game
 
 
@@ -86,3 +87,7 @@ yarn build
 
 The build artifacts will be stored in the `dist/` directory.
 
+=======
+# tictoctoe
+game deployment
+>>>>>>> d905d4ee7d2cece7e4625616e4543a9218f3bf63
